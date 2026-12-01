@@ -1,34 +1,19 @@
 class Solution {
 public:
-    int bfs(int curr,unordered_map<int,vector<int>> &adj,int d,int N){
-        queue<pair<int,int>> q;
-        q.push({curr,0});
-        vector<bool> vis(N,false);
-        vis[curr]=true;
+    int dfs(int curr,unordered_map<int,vector<int>> &adj,int d, int currNodeKaParent){
+        if(d<0){
+            return 0;
+        }
 
-        int count=0;//count the target nodes
+        int cnt=1; //including the node itself
 
-        while(!q.empty()){
-            int currNode=q.front().first;
-            int dist=q.front().second;
-
-            q.pop();
-
-            if(dist>d){
-                continue;
-            }
-            count++;//include current node in targetNodes count
-
-            //visit neighbors of currNode
-            for(auto& ngbr:adj[currNode]){
-                if(!vis[ngbr]){
-                    vis[ngbr]=true;
-                    q.push({ngbr,dist+1});
-                }
+        for(auto& ngbr:adj[curr]){
+            if(ngbr!=currNodeKaParent){
+                cnt+=dfs(ngbr,adj,d-1,curr);
             }
         }
 
-        return count;
+        return cnt;
     }
 
     vector<int> findCount(vector<vector<int>>& edges, int d){
@@ -45,7 +30,7 @@ public:
         vector<int> result(N);
 
         for(int i=0;i<N;i++){
-            result[i]=bfs(i,adj,d,N);
+            result[i]=dfs(i,adj,d,-1);
         }
 
         return result;
