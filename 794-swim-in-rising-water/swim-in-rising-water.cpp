@@ -1,53 +1,45 @@
 class Solution {
 public:
-    int n;
     vector<vector<int>> directions={{0,1},{1,0},{0,-1},{-1,0}};
+    typedef pair<int,pair<int,int>> P;
+    int swimInWater(vector<vector<int>>& grid) {
+        int n=grid.size();
 
-    bool PossibleToReach(int i,int j,vector<vector<int>>& grid,int t){
-        queue<pair<int,int>> q;
-        vector<vector<bool>> vis(n,vector<bool>(n,false));
-        q.push({i,j});
-        vis[i][j]=true;
+        priority_queue<P,vector<P>,greater<P>> pq;
+        vector<vector<int>> result(n,vector<int>(n,INT_MAX));
 
-        while(!q.empty()){
-            auto[r,c]=q.front();
-            q.pop();
+        pq.push({grid[0][0],{0,0}});
+        result[0][0]=grid[0][0];
 
-            if(r==n-1 && c==n-1){
-                return true;
+        while(!pq.empty()){
+            int currTime=pq.top().first;
+            auto cell=pq.top().second;
+            int i=cell.first;
+            int j=cell.second;
+            pq.pop();
+
+            if(i==n-1 && j==n-1){
+                return currTime;
+            }
+
+            if(currTime>result[i][j]){ //we have a better path
+                continue;
             }
 
             for(auto& dir: directions){
-                int nr=r+dir[0];
-                int nc=c+dir[1];
+                int i_=i+dir[0];
+                int j_=j+dir[1];
 
-                if(nr>=0 && nr<n && nc>=0 && nc< n && grid[nr][nc]<=t && vis[nr][nc]==false){
-                    q.push({nr,nc});
-                    vis[nr][nc]=true;
+                if(i_>=0 && i_<n && j_>=0 && j_<n){
+                    int newTime=max(currTime,grid[i_][j_]);
+
+                    if(newTime< result[i_][j_]){
+                        result[i_][j_]=newTime;
+                        pq.push({newTime,{i_,j_}});
+                    }
                 }
             }
         }
-
-        return false;
-    }
-
-    int swimInWater(vector<vector<int>>& grid) {
-        n=grid.size();
-
-        int l=grid[0][0];
-        int r=n*n-1;
-
-        int result=n*n-1;
-
-        while(l<=r){
-            int mid=l+(r-l)/2;
-            if(PossibleToReach(0,0,grid,mid)){
-                result=mid;
-                r=mid-1;
-            }else{
-                l=mid+1;
-            }
-        }
-        return result;    
+        return -1;
     }
 };
