@@ -1,18 +1,25 @@
 class Solution {
 public:
     string resultingString(string s) {
-        string st;
-        for(int i=0;i<s.length();i++){
-            if(!st.empty()){
-                int diff=abs(s[i]-st.back());
-                if(diff==1 || diff==25){
-                    st.pop_back();
-                    continue;
-                }
+       stack<char> st;
+       for(char &ch: s){
+        if(!st.empty()){
+            int diff=abs(st.top()-ch);
+            if(diff==1 || diff==25){
+                st.pop();
+                continue;
             }
-            st.push_back(s[i]);
         }
-        return st;
+        st.push(ch);
+       }
 
+       string ans;
+       while(!st.empty()){
+        ans.push_back(st.top());
+        st.pop();
+       }
+
+       reverse(ans.begin(),ans.end());
+       return ans; 
     }
 };
