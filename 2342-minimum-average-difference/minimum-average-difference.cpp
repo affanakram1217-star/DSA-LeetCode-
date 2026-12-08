@@ -3,34 +3,33 @@ public:
     int minimumAverageDifference(vector<int>& nums) {
         int n=nums.size();
 
-        long long LS=0;
-        long long RS=0;
+        vector<long long> prefixSum(n);
+        vector<long long> suffixSum(n);
 
-        long long sum=0;
-        for(int i=0;i<n;i++){
-            sum+=nums[i];
+        int ans=0;
+        int result=INT_MAX;
+
+        prefixSum[0]=nums[0];
+        for(int i=1;i<n;i++){
+            prefixSum[i]=nums[i]+prefixSum[i-1];
         }
 
-        int result=INT_MAX;
-        int idx=-1;
+        suffixSum[n-1]=nums[n-1];
+        for(int i=n-2;i>=0;i--){
+            suffixSum[i]=suffixSum[i+1]+nums[i];
+        }
 
         for(int i=0;i<n;i++){
-            LS+=nums[i];
-            RS=sum-LS;
+            long long leftAvg=prefixSum[i]/(i+1);
+            long long rightAvg=(i==n-1)?0:suffixSum[i+1]/(n-i-1);
 
-            int n1=i+1;
-            int n2=n-n1;
-
-            long long leftAvg=LS/n1;
-            long long rightAvg=(i==n-1)?0:RS/n2;
             int diff=abs(leftAvg-rightAvg);
-
             if(result>diff){
                 result=diff;
-                idx=i;
+                ans=i;
             }
         }
 
-        return idx;
+        return ans;
     }
 };
