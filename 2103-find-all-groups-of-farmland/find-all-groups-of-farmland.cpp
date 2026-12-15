@@ -4,18 +4,25 @@ public:
     int n;
     vector<vector<int>> directions={{0,1},{1,0},{0,-1},{-1,0}};
 
-    void dfs(int i, int j, int& r2, int& c2,vector<vector<int>>& land){
-        land[i][j]=0;
+    void bfs(int i, int j, int& r2, int& c2,vector<vector<int>>& land){
+        queue<pair<int,int>> q;
+        q.push({i,j});
 
-        r2=max(r2,i);
-        c2=max(c2,j);
+        while(!q.empty()){
+            auto cell=q.front();
+            q.pop();
 
-        for(auto& dir: directions){
-            int i_=i+dir[0];
-            int j_=j+dir[1];
+            r2=max(r2,cell.first);
+            c2=max(c2,cell.second);
 
-            if(i_>=0 && i_<m && j_>=0 && j_<n && land[i_][j_]==1){
-                dfs(i_,j_,r2,c2,land);
+            for(auto& dir: directions){
+                int i_=cell.first+dir[0];
+                int j_=cell.second+dir[1];
+
+                if(i_>=0 && i_<m && j_>=0 && j_<n && land[i_][j_]==1){
+                    land[i_][j_]=0; //mark visited
+                    q.push({i_,j_});
+                }
             }
         }
     }
@@ -34,7 +41,7 @@ public:
                     int r2=-1;
                     int c2=-1;
 
-                    dfs(r1,c1,r2,c2,land);
+                    bfs(r1,c1,r2,c2,land);
                     result.push_back({r1,c1,r2,c2});
                 }
             }
