@@ -5,28 +5,33 @@ public:
 
     vector<vector<int>> directions={{1,0},{-1,0},{0,-1},{0,1}};
 
-    bool cycleDFS(int r, int c, int prev_r, int prev_c,vector<vector<char>>& grid,vector<vector<bool>> &vis){
-        if(vis[r][c]==true){
-            return true;
-        }
-
+    bool cycleBFS(int r, int c, vector<vector<char>>& grid, vector<vector<bool>> &vis){
+        queue<tuple<int, int, int, int>> q;
+        q.push({r,c,-1,-1});
         vis[r][c]=true;
 
-        for(auto& dir: directions){
-            int new_r=r+dir[0];
-            int new_c=c+dir[1];
+        while(!q.empty()){
+            auto [curr_r,curr_c,prev_r,prev_c]=q.front();
+            q.pop();
 
-            if(new_r>=0 && new_r<m && new_c>=0 && new_c<n && grid[r][c]==grid[new_r][new_c]){
-                if(new_r==prev_r && new_c==prev_c){
-                    continue;
-                }
+            for(auto& dir: directions){
+                int new_r=curr_r+dir[0];
+                int new_c=curr_c+dir[1];
 
-                if(cycleDFS(new_r,new_c,r,c,grid,vis)){
-                    return true;
-                }
+                if(new_r>=0 && new_r<m && new_c>=0 && new_c<n && grid[curr_r][curr_c]==grid[new_r][new_c]){
+                    if(new_r==prev_r && new_c==prev_c){
+                        continue;
+                    }
+                    if(vis[new_r][new_c]==true){
+                        return true;
+                    }
+
+                    vis[new_r][new_c]=true;
+
+                    q.push({new_r,new_c,curr_r,curr_c});
+                }                
             }
         }
-
         return false;
     }
 
@@ -38,7 +43,7 @@ public:
 
         for(int i=0;i<m;i++){
             for(int j=0;j<n;j++){
-                if(!vis[i][j] && cycleDFS(i,j,i,j,grid,vis)){
+                if(!vis[i][j] && cycleBFS(i,j,grid,vis)){
                     return true;
                 }
             }
