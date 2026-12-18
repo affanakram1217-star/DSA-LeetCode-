@@ -1,7 +1,8 @@
 class Solution {
 public:
     vector<int> remainingMethods(int n, int k, vector<vector<int>>& invocations) {
-        unordered_map<int,vector<int>> adj;
+        // unordered_map<int,vector<int>> adj;
+        vector<vector<int>> adj(n);
         vector<int> indegree(n);
 
         for(auto& edge: invocations){
